@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gateway-service
+  labels: &id001
+    app: gateway-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels: *id001
+  template:
+    metadata:
+      labels: *id001
+    spec:
+      containers:
+      - name: gateway-service
+        image: gateway-service:assessment
+        imagePullPolicy: Never
+        ports:
+        - name: http
+          containerPort: 3003
+        env:
+        - name: PORT
+          value: '3003'
+        - name: NODE_ENV
+          value: production
+        - name: USER_SERVICE_URL
+          value: http://user-service:3000
+        - name: PRODUCT_SERVICE_URL
+          value: http://product-service:3001
+        - name: ORDER_SERVICE_URL
+          value: http://order-service:3002
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 256Mi
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: http
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          timeoutSeconds: 2
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: http
+          initialDelaySeconds: 2
+          periodSeconds: 5
+          timeoutSeconds: 2
+          failureThreshold: 3
+
